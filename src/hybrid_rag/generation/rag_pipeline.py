@@ -170,3 +170,4 @@ class RAGPipeline:
                 "total_ms": round(total_ms, 2),
             },
         )
+

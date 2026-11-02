@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hybrid RAG Explorer | Retrieval & Faithfulness Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <i class="fa-solid fa-layer-group text-white text-lg"></i>
+        </div>
+        <div>
+          <span class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-brand-100">
+            Hybrid RAG Explorer
+          </span>
+          <span class="text-xs text-slate-400 block -mt-1 font-mono">Phase 4 Portfolio Dashboard</span>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-2">
+        <button id="tab-playground-btn" class="nav-tab active px-3.5 py-1.5 text-sm font-medium rounded-lg transition-all flex items-center space-x-2 bg-brand-600 text-white shadow-sm">
+          <i class="fa-solid fa-play text-xs"></i>
+          <span>RAG Playground</span>
+        </button>
+        <button id="tab-benchmarks-btn" class="nav-tab px-3.5 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all flex items-center space-x-2">
+          <i class="fa-solid fa-chart-column text-xs"></i>
+          <span>Benchmark Analytics</span>
+        </button>
+        <a href="/docs" target="_blank" class="px-3 py-1.5 text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-all flex items-center space-x-1 border border-slate-800 ml-2">
+          <i class="fa-solid fa-book text-xs"></i>
+          <span>API Docs</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: RAG Playground -->
+    <div id="tab-playground" class="space-y-6">
+
+      <!-- Query & Controls Section -->
+      <section class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-2">
+              <i class="fa-solid fa-terminal text-brand-500"></i>
+              <span>Enter Query or Scientific Claim</span>
+            </h2>
+            <div class="flex items-center space-x-2 text-xs text-slate-400">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/60" id="backend-status-badge">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                Backend Ready
+              </span>
+            </div>
+          </div>
+
+          <!-- Input Box -->
+          <div class="relative">
+            <textarea id="query-input" rows="2" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all resize-none font-medium shadow-inner" placeholder="e.g. LDL cholesterol has no involvement in the development of cardiovascular disease."></textarea>
+            <div class="absolute right-3 bottom-3 flex items-center space-x-2">
+              <button id="clear-btn" class="text-slate-500 hover:text-slate-300 text-xs px-2 py-1 rounded">Clear</button>
+            </div>
+          </div>
+
+          <!-- Sample Queries Pills -->
+          <div>
+            <div class="text-xs font-semibold text-slate-400 mb-2">Preset Benchmark Diagnostic Queries:</div>
+            <div class="flex flex-wrap gap-2" id="sample-queries-container">
+              <!-- Dynamically populated or fallback -->
+              <button class="sample-q-pill text-xs px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all flex items-center space-x-1.5" data-query="LDL cholesterol has no involvement in the development of cardiovascular disease." data-mode="hybrid_weighted">
+                <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                <span>LDL & CVD (Hybrid Synergy)</span>
+              </button>
+              <button class="sample-q-pill text-xs px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all flex items-center space-x-1.5" data-query="DMRT1 is a sex-determining gene that is epigenetically regulated by the MHM region." data-mode="hybrid_weighted">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span>DMRT1 Gene (BM25 Precision)</span>
+              </button>
+              <button class="sample-q-pill text-xs px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all flex items-center space-x-1.5" data-query="CR is associated with higher methylation age." data-mode="hybrid_weighted">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Caloric Restriction (Dense Paraphrase)</span>
+              </button>
+              <button class="sample-q-pill text-xs px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all flex items-center space-x-1.5" data-query="Recurrent mutations occur frequently within CTCF anchor sites adjacent to oncogenes." data-mode="hybrid_weighted">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span>CTCF Anchor Sites</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Control Parameters Row -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-slate-800/80 items-end">
+            <!-- Mode Selection -->
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Retrieval Mode</label>
+              <select id="mode-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="hybrid_weighted" selected>Hybrid Weighted (BM25 + Dense)</option>
+                <option value="hybrid_rrf">Hybrid RRF (Reciprocal Rank Fusion)</option>
+                <option value="dense">Dense Only (bge-small-en-v1.5)</option>
+                <option value="sparse">Sparse / BM25 Only</option>
+              </select>
+            </div>
+
+            <!-- Weight Slider -->
+            <div id="weight-slider-wrapper">
+              <div class="flex justify-between items-center text-xs font-medium text-slate-400 mb-1">
+                <span>BM25 Weight</span>
+                <span id="weight-display" class="font-mono text-brand-400">0.25 (BM25) / 0.75 (Dense)</span>
+              </div>
+              <input type="range" id="bm25-weight-slider" min="0.0" max="1.0" step="0.05" value="0.25" class="w-full accent-brand-500 h-2 bg-slate-800 rounded-lg cursor-pointer">
+            </div>
+
+            <!-- Top-K Passages -->
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Context Depth (Top-K)</label>
+              <select id="top-k-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="3">Top 3 Passages</option>
+                <option value="5" selected>Top 5 Passages</option>
+                <option value="10">Top 10 Passages</option>
+              </select>
+            </div>
+
+            <!-- Submit Button -->
+            <div>
+              <button id="generate-btn" class="w-full bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold py-2.5 px-4 rounded-xl shadow-lg shadow-brand-600/30 transition-all flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-sm" id="btn-icon"></i>
+                <span id="btn-text">Retrieve & Answer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Grid (Generated Answer + Faithfulness Radar + Context Cards) -->
+      <div id="results-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Answer & Faithfulness Analysis (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+
+          <!-- Answer Card -->
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+              <h3 class="text-base font-semibold text-slate-200 flex items-center space-x-2">
+                <i class="fa-solid fa-comment-dots text-brand-500"></i>
+                <span>Generated Synthesized Answer</span>
+              </h3>
+              <div id="latency-pills" class="flex items-center space-x-2 font-mono text-xs text-slate-400">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <!-- Answer Text -->
+            <div id="answer-container" class="prose prose-invert max-w-none text-slate-200 leading-relaxed text-sm">
+              <p class="text-slate-500 italic">Select a sample query or type your own question above, then click "Retrieve & Answer" to inspect generation with ground-truth citation badges.</p>
+            </div>
+
+            <!-- Citation Index Box -->
+            <div id="citations-index-container" class="mt-4 pt-4 border-t border-slate-900 hidden">
+              <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Referenced Sources</h4>
+              <div id="citation-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Faithfulness & Hallucination Radar Card -->
+          <div id="faithfulness-card" class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+              <h3 class="text-base font-semibold text-slate-200 flex items-center space-x-2">
+                <i class="fa-solid fa-shield-halved text-brand-500"></i>
+                <span>Groundedness & Hallucination Evaluation</span>
+              </h3>
+              <span id="verdict-badge" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-400">
+                Ready
+              </span>
+            </div>
+
+            <!-- Gauge & Metric Cards -->
+            <div class="grid grid-cols-3 gap-3 mb-4 text-center">
+              <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-xl">
+                <div class="text-xs text-slate-400 font-medium">Faithfulness Score</div>
+                <div id="faithfulness-stat" class="text-xl font-bold font-mono text-slate-300 mt-1">--</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-xl">
+                <div class="text-xs text-slate-400 font-medium">Hallucination Rate</div>
+                <div id="hallucination-stat" class="text-xl font-bold font-mono text-slate-300 mt-1">--</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-xl">
+                <div class="text-xs text-slate-400 font-medium">Context Utilization</div>
+                <div id="utilization-stat" class="text-xl font-bold font-mono text-slate-300 mt-1">--</div>
+              </div>
+            </div>
+
+            <!-- Claims Decomposition List -->
+            <div>
+              <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Decomposed Claims & Verification</h4>
+              <div id="claims-list" class="space-y-2">
+                <p class="text-slate-600 text-xs italic">No claims evaluated yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Retrieved Passages (5 cols) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-slate-200 flex items-center space-x-2">
+              <i class="fa-solid fa-book-open text-brand-500"></i>
+              <span>Retrieved Evidence Passages</span>
+            </h3>
+            <span id="retrieved-count" class="text-xs font-mono text-slate-400">0 retrieved</span>
+          </div>
+
+          <div id="passages-container" class="space-y-3 max-h-[720px] overflow-y-auto pr-1">
+            <div class="text-center py-12 text-slate-600 text-sm border border-dashed border-slate-800 rounded-xl">
+              Retrieved passages will appear here with source rank, similarity scores, and text excerpts.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Benchmark Analytics -->
+    <div id="tab-benchmarks" class="hidden space-y-6">
+
+      <!-- Top Summary Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-lg">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">SciFact nDCG@10</div>
+          <div class="text-2xl font-bold text-white font-mono mt-1">0.7248 <span class="text-emerald-400 text-sm font-normal">🏆</span></div>
+          <div class="text-xs text-slate-400 mt-1">Hybrid Weighted beats Dense (+0.0121, <span class="text-emerald-400 font-mono">p=0.048</span>)</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-lg">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">FiQA nDCG@10</div>
+          <div class="text-2xl font-bold text-white font-mono mt-1">0.4065</div>
+          <div class="text-xs text-slate-400 mt-1">Dense is optimal; Hybrid gain not sig (<span class="text-amber-400 font-mono">p=0.484</span>)</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-lg">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">FiQA RRF Penalty</div>
+          <div class="text-2xl font-bold text-rose-400 font-mono mt-1">-7.5 pts</div>
+          <div class="text-xs text-slate-400 mt-1">Naive RRF collapsed from 0.4035 to 0.3279</div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 shadow-lg">
+          <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Generation Gold Hit Rate</div>
+          <div class="text-2xl font-bold text-indigo-400 font-mono mt-1">88.0% 🏆</div>
+          <div class="text-xs text-slate-400 mt-1">Hybrid supplies gold context (+4% vs BM25/Dense)</div>
+        </div>
+      </div>
+
+      <!-- Ablation Tables Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- SciFact Table Card -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+              <span>SciFact Benchmark (Scientific Claims — 5,183 Docs)</span>
+            </h3>
+            <span class="text-xs font-mono text-slate-400">300 Queries</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 uppercase border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3">Retriever</th>
+                  <th class="py-2.5 px-2">Recall@10</th>
+                  <th class="py-2.5 px-2">MRR@10</th>
+                  <th class="py-2.5 px-2 font-bold text-slate-200">nDCG@10</th>
+                  <th class="py-2.5 px-2">p50 Latency</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 font-mono">
+                <tr>
+                  <td class="py-2.5 px-3 font-sans text-slate-300">bm25</td>
+                  <td class="py-2.5 px-2">0.7740</td>
+                  <td class="py-2.5 px-2">0.6186</td>
+                  <td class="py-2.5 px-2">0.6519</td>
+                  <td class="py-2.5 px-2 text-slate-400">18.0 ms</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans text-slate-300">dense (bge-small)</td>
+                  <td class="py-2.5 px-2">0.8362</td>
+                  <td class="py-2.5 px-2">0.6822</td>
+                  <td class="py-2.5 px-2">0.7127</td>
+                  <td class="py-2.5 px-2 text-slate-400">25.1 ms</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans text-slate-300">hybrid_rrf</td>
+                  <td class="py-2.5 px-2">0.8149</td>
+                  <td class="py-2.5 px-2">0.6804</td>
+                  <td class="py-2.5 px-2">0.7085</td>
+                  <td class="py-2.5 px-2 text-slate-400">18.8 ms</td>
+                </tr>
+                <tr class="bg-brand-950/40 text-brand-200 font-semibold border-l-2 border-brand-500">
+                  <td class="py-2.5 px-3 font-sans text-brand-300">hybrid_weighted (0.3/0.7)</td>
+                  <td class="py-2.5 px-2 text-emerald-400">0.8412 🏆</td>
+                  <td class="py-2.5 px-2 text-emerald-400">0.6936 🏆</td>
+                  <td class="py-2.5 px-2 text-emerald-400 font-bold">0.7248 🏆</td>
+                  <td class="py-2.5 px-2 text-slate-300">19.8 ms</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-sans text-slate-300">hybrid + MiniLM rerank</td>
+                  <td class="py-2.5 px-2">0.8289</td>
+                  <td class="py-2.5 px-2">0.6642</td>
+                  <td class="py-2.5 px-2 text-rose-400">0.6965</td>
+                  <td class="py-2.5 px-2 text-rose-400">3,619.2 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- FiQA Table Card -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold text-slate-200 flex items-center space-x-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+              <span>FiQA Benchmark (Financial Q&A — 57,638 Docs)</span>
+            </h3>
+            <span class="text-xs font-mono text-slate-400">648 Queries</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-slate-400 uppercase border-b border-slate-800">
+                <tr>
+                  <th class="py-2.5 px-3">Retriever</th>
+                  <th class="py-2.5 px-2">Recall@10</th>
+                  <th class="py-2.5 px-2">MRR@10</th>
+                  <th class="py-2.5 px-2 font-bold text-slate-200">nDCG@10</th>
+                  <th class="py-2.5 px-2">p50 Latency</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/60 font-mono">
+                <tr class="text-rose-400/90">
+                  <td class="py-2.5 px-3 font-sans text-rose-300">bm25 (Lexical Collapse)</td>
+                  <td class="py-2.5 px-2">0.2780</td>
+                  <td class="py-2.5 px-2">0.2703</td>
+                  <td class="py-2.5 px-2 font-bold">0.2167</td>
+                  <td class="py-2.5 px-2 text-slate-400">205.1 ms</td>
+                </tr>
+                <tr class="bg-slate-900/40 text-slate-100 font-semibold">
+                  <td class="py-2.5 px-3 font-sans text-emerald-300">dense (bge-small)</td>
+                  <td class="py-2.5 px-2">0.4639</td>
+                  <td class="py-2.5 px-2 text-emerald-400 font-bold">0.4879 🏆</td>
+                  <td class="py-2.5 px-2 font-bold">0.4035</td>
+                  <td class="py-2.5 px-2 text-emerald-400 font-bold">25.5 ms ⚡</td>
+                </tr>
+                <tr class="text-rose-400/80">
+                  <td class="py-2.5 px-3 font-sans">hybrid_rrf (Polluted)</td>
+                  <td class="py-2.5 px-2">0.3932</td>
+                  <td class="py-2.5 px-2">0.4033</td>
+                  <td class="py-2.5 px-2">0.3279</td>
+                  <td class="py-2.5 px-2 text-slate-400">214.2 ms</td>
+                </tr>
+                <tr class="bg-brand-950/20 text-brand-200">
+                  <td class="py-2.5 px-3 font-sans">hybrid_weighted (0.3/0.7)</td>
+                  <td class="py-2.5 px-2 text-emerald-400 font-bold">0.4695 🏆</td>
+                  <td class="py-2.5 px-2">0.4859</td>
+                  <td class="py-2.5 px-2 font-bold">0.4065 🏆</td>
+                  <td class="py-2.5 px-2 text-rose-400">214.9 ms</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 3 Generation Evals Card -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <h3 class="text-base font-semibold text-slate-200 mb-3 flex items-center space-x-2">
+          <i class="fa-solid fa-microscope text-brand-500"></i>
+          <span>Phase 3 Generation & Faithfulness Comparative Analysis</span>
+        </h3>
+        <p class="text-xs text-slate-400 mb-4">
+          Does higher retrieval nDCG translate to fewer hallucinations and higher answer groundedness? Evaluated across 50 test queries with 5,000 paired bootstrap resamples.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <div class="text-slate-400 font-sans font-semibold mb-2">BM25 Retrieval Context</div>
+            <div class="space-y-1">
+              <div>Gold Hit Rate: <span class="text-slate-200">84.0%</span></div>
+              <div>Avg Faithfulness: <span class="text-slate-200">0.4333</span></div>
+              <div>Hallucination Rate: <span class="text-rose-400">0.5667</span></div>
+              <div>Avg Citations: <span class="text-slate-200">3.0</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+            <div class="text-slate-400 font-sans font-semibold mb-2">Dense Retrieval Context</div>
+            <div class="space-y-1">
+              <div>Gold Hit Rate: <span class="text-slate-200">84.0%</span></div>
+              <div>Avg Faithfulness: <span class="text-slate-200">0.4600</span></div>
+              <div>Hallucination Rate: <span class="text-rose-400">0.5400</span></div>
+              <div>Avg Citations: <span class="text-slate-200">2.94</span></div>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-brand-500/40 p-4 rounded-xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 bg-brand-600 text-white text-[10px] px-2 py-0.5 rounded-bl">Best Recall</div>
+            <div class="text-brand-300 font-sans font-semibold mb-2">Hybrid Weighted Context</div>
+            <div class="space-y-1">
+              <div>Gold Hit Rate: <span class="text-emerald-400 font-bold">88.0% 🏆</span></div>
+              <div>Avg Faithfulness: <span class="text-slate-200 font-bold">0.4467</span></div>
+              <div>Hallucination Rate: <span class="text-slate-300">0.5533</span></div>
+              <div>Avg Citations: <span class="text-slate-200">2.94</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
+    Hybrid RAG Evaluation & Production Microservice • FastAPI + pgvector + SentenceTransformers • MIT License
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

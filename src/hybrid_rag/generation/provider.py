@@ -380,3 +380,4 @@ def get_llm_provider(
     # Default fallback
     logger.info("No active LLM API keys detected. Using offline MockLLMProvider.")
     return MockLLMProvider()
+

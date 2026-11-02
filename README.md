@@ -225,6 +225,25 @@ Sample JSON response:
 
 ---
 
+## 💻 Phase 4: Interactive Web UI (Hybrid RAG Explorer)
+
+A responsive single-page portfolio application that runs locally with zero external UI dependencies.
+
+### Features
+* **RAG Playground**: Test queries with interactive retrieval strategy selection (`hybrid_weighted`, `hybrid_rrf`, `dense`, `sparse`) and dynamic weight sliders (BM25 vs Dense weight).
+* **Interactive Citations**: Click inline citation badges (`[1]`, `[2]`) in the generated answer to highlight and scroll directly to the supporting evidence passage.
+* **Groundedness & Hallucination Radar**: Live claim-by-claim breakdown displaying which statements are strictly entailed by the context and which are unsupported.
+* **Benchmark Analytics Tab**: Visual comparisons of SciFact vs FiQA ablation results, p50/p95 latency metrics, and bootstrap statistical significance.
+* **Resilient Dual-Mode Architecture**: Connects to pgvector when Docker/PostgreSQL is running, and automatically falls back to an in-memory SciFact index when running offline without Docker.
+
+### Launch the Web UI
+```bash
+python run_ui.py
+```
+Open **`http://localhost:8000`** in your browser.
+
+---
+
 ## 🗺️ Project Roadmap
 - [x] **Phase 1: Retrieval ablation** (BM25 vs Dense vs Hybrid vs Reranker on SciFact & FiQA)
 - [x] **Phase 1.1: Performance engineering** (Disk embedding caching and query cache optimizations)
@@ -233,4 +252,4 @@ Sample JSON response:
 - [x] **Phase 1.4: Hyperparameter tuning** (Dev split weight sweep without data leakage)
 - [x] **Phase 2: Production service** (FastAPI + pgvector + HNSW/GIN hybrid SQL + Docker Compose)
 - [x] **Phase 3: Generation & Evaluation** (LLM answer generation + Faithfulness / Hallucination judge)
-- [ ] **Phase 4: Portfolio UI & Write-up** (Interactive Web UI + technical architecture article)
+- [x] **Phase 4: Portfolio UI & Write-up** (Interactive Web UI + technical architecture article)

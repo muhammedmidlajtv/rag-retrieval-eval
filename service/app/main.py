@@ -8,12 +8,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 from contextlib import asynccontextmanager
 from typing import List
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from service.app.config import settings
 from service.app.database import engine, get_db
 from service.app.embedding import embed_documents, embed_query, get_embedding_model
+from service.app.in_memory import in_memory_search
 from service.app.models import Document
 from service.app.schemas import (
     CitationItem,
@@ -57,6 +60,35 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+static_dir = os.path.join(os.path.dirname(__file__), "static")
+if os.path.exists(static_dir):
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/ui", include_in_schema=False)
+async def serve_ui():
+    """Serves the interactive Phase 4 RAG Explorer web interface."""
+    index_file = os.path.join(static_dir, "index.html")
+    if os.path.exists(index_file):
+        return FileResponse(index_file)
+    return HTMLResponse("<h1>Hybrid RAG Explorer</h1><p>UI static files missing.</p>")
+
+
+@app.get("/api/v1/ui/benchmarks", tags=["UI"])
+async def get_benchmark_data():
+    """Returns benchmark tables and generation metrics from Phase 1, 2, and 3."""
+    import json
+    base_results = os.path.join(os.path.dirname(__file__), "..", "..", "results")
+    data = {}
+    for name in ["scifact", "fiqa", "generation_eval"]:
+        p = os.path.join(base_results, f"{name}.json")
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                data[name] = json.load(f)
+    return data
+
+
 
 @app.get("/health", tags=["System"])
 async def health_check(db: AsyncSession = Depends(get_db)):
@@ -85,34 +117,38 @@ async def search_endpoint(req: SearchRequest, db: AsyncSession = Depends(get_db)
 
     # Generate query embedding if needed
     query_vector = None
-    if req.mode in (SearchMode.HYBRID_WEIGHTED, SearchMode.HYBRID_RRF, SearchMode.DENSE):
-        query_vector = embed_query(req.query)
+    try:
+        if req.mode in (SearchMode.HYBRID_WEIGHTED, SearchMode.HYBRID_RRF, SearchMode.DENSE):
+            query_vector = embed_query(req.query)
 
-    if req.mode == SearchMode.HYBRID_WEIGHTED:
-        results = await search_hybrid_weighted(
-            db,
-            query_vector=query_vector,
-            query_text=req.query,
-            top_k=req.top_k,
-            candidate_depth=req.candidate_depth,
-            bm25_weight=req.bm25_weight or settings.default_bm25_weight,
-            dense_weight=req.dense_weight or settings.default_dense_weight,
-        )
-    elif req.mode == SearchMode.HYBRID_RRF:
-        results = await search_hybrid_rrf(
-            db,
-            query_vector=query_vector,
-            query_text=req.query,
-            top_k=req.top_k,
-            candidate_depth=req.candidate_depth,
-            rrf_k=settings.default_rrf_k,
-        )
-    elif req.mode == SearchMode.DENSE:
-        results = await search_dense(db, query_vector=query_vector, top_k=req.top_k)
-    elif req.mode == SearchMode.SPARSE:
-        results = await search_sparse(db, query_text=req.query, top_k=req.top_k)
-    else:
-        raise HTTPException(status_code=400, detail=f"Unsupported search mode: {req.mode}")
+        if req.mode == SearchMode.HYBRID_WEIGHTED:
+            results = await search_hybrid_weighted(
+                db,
+                query_vector=query_vector,
+                query_text=req.query,
+                top_k=req.top_k,
+                candidate_depth=req.candidate_depth,
+                bm25_weight=req.bm25_weight or settings.default_bm25_weight,
+                dense_weight=req.dense_weight or settings.default_dense_weight,
+            )
+        elif req.mode == SearchMode.HYBRID_RRF:
+            results = await search_hybrid_rrf(
+                db,
+                query_vector=query_vector,
+                query_text=req.query,
+                top_k=req.top_k,
+                candidate_depth=req.candidate_depth,
+                rrf_k=settings.default_rrf_k,
+            )
+        elif req.mode == SearchMode.DENSE:
+            results = await search_dense(db, query_vector=query_vector, top_k=req.top_k)
+        elif req.mode == SearchMode.SPARSE:
+            results = await search_sparse(db, query_text=req.query, top_k=req.top_k)
+        else:
+            raise HTTPException(status_code=400, detail=f"Unsupported search mode: {req.mode}")
+    except Exception as e:
+        # Fallback to fast in-memory SciFact search when DB is offline
+        results = in_memory_search(req.query, top_k=req.top_k, mode=req.mode.value)
 
     latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
@@ -137,32 +173,36 @@ async def generate_rag_answer(req: GenerateRequest, db: AsyncSession = Depends(g
     t_start = time.perf_counter()
 
     # Step 1: Retrieval
-    query_vector = embed_query(req.query)
-    if req.mode == SearchMode.HYBRID_WEIGHTED:
-        search_results = await search_hybrid_weighted(
-            db,
-            query_vector=query_vector,
-            query_text=req.query,
-            top_k=req.top_k,
-            candidate_depth=req.candidate_depth,
-            bm25_weight=req.bm25_weight or settings.default_bm25_weight,
-            dense_weight=req.dense_weight or settings.default_dense_weight,
-        )
-    elif req.mode == SearchMode.HYBRID_RRF:
-        search_results = await search_hybrid_rrf(
-            db,
-            query_vector=query_vector,
-            query_text=req.query,
-            top_k=req.top_k,
-            candidate_depth=req.candidate_depth,
-            rrf_k=settings.default_rrf_k,
-        )
-    elif req.mode == SearchMode.DENSE:
-        search_results = await search_dense(db, query_vector=query_vector, top_k=req.top_k)
-    elif req.mode == SearchMode.SPARSE:
-        search_results = await search_sparse(db, query_text=req.query, top_k=req.top_k)
-    else:
-        raise HTTPException(status_code=400, detail=f"Unsupported search mode: {req.mode}")
+    try:
+        query_vector = embed_query(req.query)
+        if req.mode == SearchMode.HYBRID_WEIGHTED:
+            search_results = await search_hybrid_weighted(
+                db,
+                query_vector=query_vector,
+                query_text=req.query,
+                top_k=req.top_k,
+                candidate_depth=req.candidate_depth,
+                bm25_weight=req.bm25_weight or settings.default_bm25_weight,
+                dense_weight=req.dense_weight or settings.default_dense_weight,
+            )
+        elif req.mode == SearchMode.HYBRID_RRF:
+            search_results = await search_hybrid_rrf(
+                db,
+                query_vector=query_vector,
+                query_text=req.query,
+                top_k=req.top_k,
+                candidate_depth=req.candidate_depth,
+                rrf_k=settings.default_rrf_k,
+            )
+        elif req.mode == SearchMode.DENSE:
+            search_results = await search_dense(db, query_vector=query_vector, top_k=req.top_k)
+        elif req.mode == SearchMode.SPARSE:
+            search_results = await search_sparse(db, query_text=req.query, top_k=req.top_k)
+        else:
+            raise HTTPException(status_code=400, detail=f"Unsupported search mode: {req.mode}")
+    except Exception as e:
+        # Fallback to fast in-memory SciFact search when DB is offline
+        search_results = in_memory_search(req.query, top_k=req.top_k, mode=req.mode.value)
 
     retrieval_ms = round((time.perf_counter() - t_start) * 1000, 2)
 

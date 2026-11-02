@@ -244,3 +244,4 @@ class FaithfulnessEvaluator:
                 logger.warning(f"LLM evaluation failed ({e}); falling back to heuristic.")
 
         return self.evaluate_heuristic(documents, answer)
+
