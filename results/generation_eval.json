@@ -1,0 +1,964 @@
+{
+  "dataset": "scifact",
+  "num_queries": 50,
+  "top_k_context": 5,
+  "provider": "mock",
+  "summary": {
+    "bm25": {
+      "gold_context_hit_rate": 0.84,
+      "avg_faithfulness": 0.43331600000000003,
+      "avg_hallucination_rate": 0.566684,
+      "avg_citations_count": 3.0,
+      "avg_context_utilization": 0.6000000000000001,
+      "avg_generation_ms": 0.30219999999999997
+    },
+    "dense": {
+      "gold_context_hit_rate": 0.84,
+      "avg_faithfulness": 0.45999,
+      "avg_hallucination_rate": 0.54001,
+      "avg_citations_count": 2.94,
+      "avg_context_utilization": 0.5880000000000001,
+      "avg_generation_ms": 0.2938
+    },
+    "hybrid_weighted": {
+      "gold_context_hit_rate": 0.88,
+      "avg_faithfulness": 0.44665400000000005,
+      "avg_hallucination_rate": 0.5533459999999999,
+      "avg_citations_count": 2.94,
+      "avg_context_utilization": 0.5880000000000001,
+      "avg_generation_ms": 0.27320000000000005
+    }
+  },
+  "significance": {
+    "hybrid_vs_dense": {
+      "mean_a": 0.4467,
+      "mean_b": 0.46,
+      "delta": -0.0133,
+      "ci_95": [
+        -0.0533,
+        0.02
+      ],
+      "p_value": 0.57,
+      "p_value_one_sided": 0.285,
+      "is_significant_05": false,
+      "is_significant_01": false
+    },
+    "hybrid_vs_bm25": {
+      "mean_a": 0.4467,
+      "mean_b": 0.4333,
+      "delta": 0.0133,
+      "ci_95": [
+        -0.04,
+        0.0667
+      ],
+      "p_value": 0.5536,
+      "p_value_one_sided": 0.2768,
+      "is_significant_05": false,
+      "is_significant_01": false
+    }
+  },
+  "detailed_cases": [
+    {
+      "query_id": "1",
+      "query": "0-dimensional biomaterials show inductive properties.",
+      "gold_doc_ids": [
+        "31715818"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "10608397",
+            "43385013",
+            "40212412",
+            "10931595",
+            "27049238"
+          ],
+          "answer": "BACKGROUND Paralysis or amputation of an arm results in the loss of the ability to orient the hand and grasp, manipulate, and carry objects, functions that are essential for activities of daily living. [1] It has been proposed that epithelial-mesenchymal transition (EMT) in mammary epithelial cells and breast cancer cells generates stem cell features, and that the presence of EMT characteristics in claudin-low breast tumors reveals their origin in basal stem cells. [2] Life forms that have low body mass can hunt for food on the undersurface of branches or along shear cliff faces quite unperturbed by gravity. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "4346436",
+            "17388232",
+            "29638116",
+            "7583104",
+            "21456232"
+          ],
+          "answer": "Unlike most synthetic materials, biological materials often stiffen as they are deformed. [1] We report the establishment of a library of micromolded elastomeric micropost arrays to modulate substrate rigidity independently of effects on adhesive and other material surface properties. [2] Defined genetic models based on human pluripotent stem cells have opened new avenues for understanding disease mechanisms and drug screening. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "4346436",
+            "17388232",
+            "29638116",
+            "43385013",
+            "7583104"
+          ],
+          "answer": "Unlike most synthetic materials, biological materials often stiffen as they are deformed. [1] We report the establishment of a library of micromolded elastomeric micropost arrays to modulate substrate rigidity independently of effects on adhesive and other material surface properties. [2] Defined genetic models based on human pluripotent stem cells have opened new avenues for understanding disease mechanisms and drug screening. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "3",
+      "query": "1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",
+      "gold_doc_ids": [
+        "14717500"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "14717500",
+            "2739854",
+            "3672261",
+            "23389795",
+            "4632921"
+          ],
+          "answer": "Genome-wide association studies (GWAS) have now identified at least 2,000 common variants that appear associated with common diseases or related traits (http://www.genome.gov/gwastudies), hundreds of which have been convincingly replicated. [1] Genome-wide association studies have greatly improved our understanding of the genetic basis of disease risk. [2] The quantification and characterization of circulating immune cells provide key indicators of human health and disease. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "2739854",
+            "19058822",
+            "23389795",
+            "32181055",
+            "14717500"
+          ],
+          "answer": "Genome-wide association studies have greatly improved our understanding of the genetic basis of disease risk. [1] Genetic maps, which document the way in which recombination rates vary over a genome, are an essential tool for many genetic analyses. [2] Here, we give a historical overview of the search for genetic variants that influence the susceptibility of an individual to a chronic disease, from RA Fisher's seminal work to the current excitement of whole-genome association studies (WGAS). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "2739854",
+            "23389795",
+            "14717500",
+            "19058822",
+            "32181055"
+          ],
+          "answer": "Genome-wide association studies have greatly improved our understanding of the genetic basis of disease risk. [1] Here, we give a historical overview of the search for genetic variants that influence the susceptibility of an individual to a chronic disease, from RA Fisher's seminal work to the current excitement of whole-genome association studies (WGAS). [2] Genome-wide association studies (GWAS) have now identified at least 2,000 common variants that appear associated with common diseases or related traits (http://www.genome.gov/gwastudies), hundreds of which have been convincingly replicated. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "5",
+      "query": "1/2000 in UK have abnormal PrP positivity.",
+      "gold_doc_ids": [
+        "13734012"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "13734012",
+            "18617259",
+            "17333231",
+            "42240424",
+            "695938"
+          ],
+          "answer": "OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. [1] We report a case of preclinical variant Creutzfeldt-Jakob disease (vCJD) in a patient who died from a non-neurological disorder 5 years after receiving a blood transfusion from a donor who subsequently developed vCJD. [2] The prion protein (PrP(C)) is highly expressed in the nervous system and critically involved in prion diseases where it misfolds into pathogenic PrP(Sc). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "19945096",
+            "13734012",
+            "27063470",
+            "841371",
+            "5850219"
+          ],
+          "answer": "OBJECTIVES To describe and explain the primary care experiences of people with multiple long-term conditions in England. [1] OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. [2] OBJECTIVE To identify changes in the occurrence of Creutzfeldt-Jakob disease that might be related to the epidemic of bovine spongiform encephalopathy. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "13734012",
+            "19945096",
+            "27063470",
+            "841371",
+            "5850219"
+          ],
+          "answer": "OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. [1] OBJECTIVES To describe and explain the primary care experiences of people with multiple long-term conditions in England. [2] OBJECTIVE To identify changes in the occurrence of Creutzfeldt-Jakob disease that might be related to the epidemic of bovine spongiform encephalopathy. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "13",
+      "query": "5% of perinatal mortality is due to low birth weight.",
+      "gold_doc_ids": [
+        "1606628"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "1263446",
+            "7662395",
+            "17450673",
+            "5487448",
+            "12779444"
+          ],
+          "answer": "BACKGROUND Neonatal mortality accounts for almost 40 per cent of under-five child mortality, globally. [1] OBJECTIVES To explore the use of local civil registration data to assess the perinatal mortality in a typical rural county in a less developed province in China, 1999-2000. [2] INTRODUCTION Various perinatal factors, including birth weight, birth order, maternal age, gestational age, twin status, and parental smoking, have been postulated to affect breast cancer risk in daughters by altering the hormonal environment of the developing fetal mammary glands. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "7662395",
+            "1263446",
+            "4791384",
+            "26611834",
+            "8842332"
+          ],
+          "answer": "OBJECTIVES To explore the use of local civil registration data to assess the perinatal mortality in a typical rural county in a less developed province in China, 1999-2000. [1] BACKGROUND Neonatal mortality accounts for almost 40 per cent of under-five child mortality, globally. [2] BACKGROUND Historically, the main focus of studies of childhood mortality has been the infant and under-five mortality rates. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "7662395",
+            "1263446",
+            "26611834",
+            "17450673",
+            "8842332"
+          ],
+          "answer": "OBJECTIVES To explore the use of local civil registration data to assess the perinatal mortality in a typical rural county in a less developed province in China, 1999-2000. [1] BACKGROUND Neonatal mortality accounts for almost 40 per cent of under-five child mortality, globally. [2] CONTEXT Maternal depressive symptoms during pregnancy have been reported in some, but not all, studies to be associated with an increased risk of preterm birth (PTB), low birth weight (LBW), and intrauterine growth restriction (IUGR). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "36",
+      "query": "A deficiency of vitamin B12 increases blood levels of homocysteine.",
+      "gold_doc_ids": [
+        "11705328",
+        "5152028"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "42441846",
+            "33409100",
+            "18557974",
+            "37424881",
+            "16252863"
+          ],
+          "answer": "INTRODUCTION Elevated plasma total homocysteine is a major risk for coronary artery disease (CAD). [1] CONTEXT High plasma homocysteine levels are a risk factor for mortality and vascular disease in observational studies of patients with chronic kidney disease. [2] , 89, 295\u2013301 q The Authors 2003 DOI: 10.1079/BJN2002776 Plasma homocysteine concentration is decreased by dietary intervention*)\nHigh plasma total homocysteine (tHcy) concentration is reported to be a risk factor for vascular diseases. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "18557974",
+            "21636085",
+            "33409100",
+            "37424881",
+            "11705328"
+          ],
+          "answer": ", 89, 295\u2013301 q The Authors 2003 DOI: 10.1079/BJN2002776 Plasma homocysteine concentration is decreased by dietary intervention*)\nHigh plasma total homocysteine (tHcy) concentration is reported to be a risk factor for vascular diseases. [1] BACKGROUND Increased plasma homocysteine is associated with coronary artery disease, peripheral vascular disease and venous thrombosis. [2] CONTEXT High plasma homocysteine levels are a risk factor for mortality and vascular disease in observational studies of patients with chronic kidney disease. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "18557974",
+            "33409100",
+            "42441846",
+            "37424881",
+            "21636085"
+          ],
+          "answer": ", 89, 295\u2013301 q The Authors 2003 DOI: 10.1079/BJN2002776 Plasma homocysteine concentration is decreased by dietary intervention*)\nHigh plasma total homocysteine (tHcy) concentration is reported to be a risk factor for vascular diseases. [1] CONTEXT High plasma homocysteine levels are a risk factor for mortality and vascular disease in observational studies of patients with chronic kidney disease. [2] INTRODUCTION Elevated plasma total homocysteine is a major risk for coronary artery disease (CAD). [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "42",
+      "query": "A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.",
+      "gold_doc_ids": [
+        "18174210"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "18174210",
+            "40913091",
+            "6315132",
+            "4449524",
+            "4353857"
+          ],
+          "answer": "BACKGROUND The heritable haemoglobinopathy alpha(+)-thalassaemia is caused by the reduced synthesis of alpha-globin chains that form part of normal adult haemoglobin (Hb). [1] Objective: To evaluate the frequency of \u03b1 -gene, s-gene, and hemoglobin variant numbers in subjects with Microcytic hypochromic anemia. [2] We describe a case of severe neonatal anemia with kernicterus caused by compound heterozygosity for null mutations in KLF1, each inherited from asymptomatic parents. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "18174210",
+            "27889071",
+            "40913091",
+            "18256197",
+            "24042919"
+          ],
+          "answer": "BACKGROUND The heritable haemoglobinopathy alpha(+)-thalassaemia is caused by the reduced synthesis of alpha-globin chains that form part of normal adult haemoglobin (Hb). [1] The high prevalence of microcytosis (defined here as mean cell haemoglobin<27 pg) with no other abnormality is a principal cause of confusion in screening for haemoglobin disorders. [2] Objective: To evaluate the frequency of \u03b1 -gene, s-gene, and hemoglobin variant numbers in subjects with Microcytic hypochromic anemia. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "18174210",
+            "40913091",
+            "27889071",
+            "45218443",
+            "18256197"
+          ],
+          "answer": "BACKGROUND The heritable haemoglobinopathy alpha(+)-thalassaemia is caused by the reduced synthesis of alpha-globin chains that form part of normal adult haemoglobin (Hb). [1] Objective: To evaluate the frequency of \u03b1 -gene, s-gene, and hemoglobin variant numbers in subjects with Microcytic hypochromic anemia. [2] The high prevalence of microcytosis (defined here as mean cell haemoglobin<27 pg) with no other abnormality is a principal cause of confusion in screening for haemoglobin disorders. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "48",
+      "query": "A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",
+      "gold_doc_ids": [
+        "13734012"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "18617259",
+            "13734012",
+            "13959707",
+            "26016929",
+            "15648443"
+          ],
+          "answer": "We report a case of preclinical variant Creutzfeldt-Jakob disease (vCJD) in a patient who died from a non-neurological disorder 5 years after receiving a blood transfusion from a donor who subsequently developed vCJD. [1] OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. [2] BACKGROUND Plasmodium falciparum malaria remains a major cause of illness and death in sub-Saharan Africa. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "11349166",
+            "29955650",
+            "27063470",
+            "13734012",
+            "5850219"
+          ],
+          "answer": "BACKGROUND Since 2004, several reported transfusion transmissions of variant Creutzfeldt-Jakob disease (vCJD) in the United Kingdom have reawakened concerns about the possible risk of similar transmissions of nonvariant or classic forms of CJD. [1] OBJECTIVE To establish the incidence and aetiology of infectious intestinal disease in the community and presenting to general practitioners. [2] OBJECTIVE To identify changes in the occurrence of Creutzfeldt-Jakob disease that might be related to the epidemic of bovine spongiform encephalopathy. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "11349166",
+            "13734012",
+            "29955650",
+            "27063470",
+            "18617259"
+          ],
+          "answer": "BACKGROUND Since 2004, several reported transfusion transmissions of variant Creutzfeldt-Jakob disease (vCJD) in the United Kingdom have reawakened concerns about the possible risk of similar transmissions of nonvariant or classic forms of CJD. [1] OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. [2] OBJECTIVE To establish the incidence and aetiology of infectious intestinal disease in the community and presenting to general practitioners. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "49",
+      "query": "ADAR1 binds to Dicer to cleave pre-miRNA.",
+      "gold_doc_ids": [
+        "5953485"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "5953485",
+            "5702790",
+            "7029990",
+            "6913227",
+            "1333643"
+          ],
+          "answer": "Adenosine deaminases acting on RNA (ADARs) are involved in RNA editing that converts adenosine residues to inosine specifically in double-stranded RNAs. [1] Drosophila Dicer-2 generates small interfering RNAs (siRNAs) from long double-stranded RNA (dsRNA), whereas Dicer-1 produces microRNAs (miRNAs) from pre-miRNA. [2] One type of RNA editing involves the conversion of adenosine residues into inosine in double-stranded RNA through the action of adenosine deaminases acting on RNA (ADAR). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "5953485",
+            "5702790",
+            "7029990",
+            "23913146",
+            "5409325"
+          ],
+          "answer": "Adenosine deaminases acting on RNA (ADARs) are involved in RNA editing that converts adenosine residues to inosine specifically in double-stranded RNAs. [1] Drosophila Dicer-2 generates small interfering RNAs (siRNAs) from long double-stranded RNA (dsRNA), whereas Dicer-1 produces microRNAs (miRNAs) from pre-miRNA. [2] One type of RNA editing involves the conversion of adenosine residues into inosine in double-stranded RNA through the action of adenosine deaminases acting on RNA (ADAR). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "5953485",
+            "5702790",
+            "7029990",
+            "23913146",
+            "5409325"
+          ],
+          "answer": "Adenosine deaminases acting on RNA (ADARs) are involved in RNA editing that converts adenosine residues to inosine specifically in double-stranded RNAs. [1] Drosophila Dicer-2 generates small interfering RNAs (siRNAs) from long double-stranded RNA (dsRNA), whereas Dicer-1 produces microRNAs (miRNAs) from pre-miRNA. [2] One type of RNA editing involves the conversion of adenosine residues into inosine in double-stranded RNA through the action of adenosine deaminases acting on RNA (ADAR). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "50",
+      "query": "AIRE is expressed in some skin tumors.",
+      "gold_doc_ids": [
+        "12580014"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "12580014",
+            "18488986",
+            "39559521",
+            "42279414",
+            "25738896"
+          ],
+          "answer": "Expression of the intermediate filament protein keratin 17 (K17) is robustly upregulated in inflammatory skin diseases and in many tumors originating in stratified and pseudostratified epithelia. [1] The expression of melanoma-associated antigens (MAA) being limited to normal melanocytes and melanomas, MAAs are ideal targets for immunotherapy and melanoma vaccines. [2] The negative selection of self-reactive thymocytes depends on the expression of tissue-specific antigens by medullary thymic epithelial cells. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "12580014",
+            "25738896",
+            "39559521",
+            "13989491",
+            "18488986"
+          ],
+          "answer": "Expression of the intermediate filament protein keratin 17 (K17) is robustly upregulated in inflammatory skin diseases and in many tumors originating in stratified and pseudostratified epithelia. [1] The thymic transcription factor autoimmune regulator (Aire) prevents autoimmunity in part by promoting expression of tissue-specific self-antigens, which include many cancer antigens. [2] The negative selection of self-reactive thymocytes depends on the expression of tissue-specific antigens by medullary thymic epithelial cells. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "12580014",
+            "25738896",
+            "39559521",
+            "18488986",
+            "13989491"
+          ],
+          "answer": "Expression of the intermediate filament protein keratin 17 (K17) is robustly upregulated in inflammatory skin diseases and in many tumors originating in stratified and pseudostratified epithelia. [1] The thymic transcription factor autoimmune regulator (Aire) prevents autoimmunity in part by promoting expression of tissue-specific self-antigens, which include many cancer antigens. [2] The negative selection of self-reactive thymocytes depends on the expression of tissue-specific antigens by medullary thymic epithelial cells. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "51",
+      "query": "ALDH1 expression is associated with better breast cancer outcomes.",
+      "gold_doc_ids": [
+        "45638119"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "45638119",
+            "8963413",
+            "24341590",
+            "2140497",
+            "313403"
+          ],
+          "answer": "Application of stem cell biology to breast cancer research has been limited by the lack of simple methods for identification and isolation of normal and malignant stem cells. [1] PD-L1 is an immunoinhibitory molecule that suppresses the activation of T cells, leading to the progression of tumors. [2] CONTEXT The growth inhibitory effect of tamoxifen, which is used for the treatment of hormone receptor-positive breast cancer, is mediated by its metabolites, 4-hydroxytamoxifen and endoxifen. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "45638119",
+            "16734530",
+            "1171121",
+            "20886584",
+            "24349992"
+          ],
+          "answer": "Application of stem cell biology to breast cancer research has been limited by the lack of simple methods for identification and isolation of normal and malignant stem cells. [1] BACKGROUND Breast cancer is the most common malignancy in women. [2] A considerable subgroup of patients with early breast cancer does not address benefits of anthracycline based chemotherapy. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "45638119",
+            "24341590",
+            "16734530",
+            "8963413",
+            "1171121"
+          ],
+          "answer": "Application of stem cell biology to breast cancer research has been limited by the lack of simple methods for identification and isolation of normal and malignant stem cells. [1] CONTEXT The growth inhibitory effect of tamoxifen, which is used for the treatment of hormone receptor-positive breast cancer, is mediated by its metabolites, 4-hydroxytamoxifen and endoxifen. [2] BACKGROUND Breast cancer is the most common malignancy in women. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "53",
+      "query": "ALDH1 expression is associated with poorer prognosis in breast cancer.",
+      "gold_doc_ids": [
+        "45638119"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "45638119",
+            "25973484",
+            "10024681",
+            "21439640",
+            "7821634"
+          ],
+          "answer": "Application of stem cell biology to breast cancer research has been limited by the lack of simple methods for identification and isolation of normal and malignant stem cells. [1] Obesity has a complicated relationship to both breast cancer risk and the clinical behavior of the established disease. [2] Deregulation of microRNA (miRNA) expression can have a critical role in carcinogenesis. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "45638119",
+            "1171121",
+            "24349992",
+            "32001951",
+            "20886584"
+          ],
+          "answer": "Application of stem cell biology to breast cancer research has been limited by the lack of simple methods for identification and isolation of normal and malignant stem cells. [1] A considerable subgroup of patients with early breast cancer does not address benefits of anthracycline based chemotherapy. [2] Loss of stromal fibroblast caveolin-1 (Cav-1) is a powerful single independent predictor of poor prognosis in human breast cancer patients, and is associated with early tumor recurrence, lymph node metastasis and tamoxifen-resistance. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "45638119",
+            "16734530",
+            "24349992",
+            "20886584",
+            "1171121"
+          ],
+          "answer": "Application of stem cell biology to breast cancer research has been limited by the lack of simple methods for identification and isolation of normal and malignant stem cells. [1] BACKGROUND Breast cancer is the most common malignancy in women. [2] Loss of stromal fibroblast caveolin-1 (Cav-1) is a powerful single independent predictor of poor prognosis in human breast cancer patients, and is associated with early tumor recurrence, lymph node metastasis and tamoxifen-resistance. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "54",
+      "query": "AMP-activated protein kinase (AMPK) activation increases inflammation-related fibrosis in the lungs.",
+      "gold_doc_ids": [
+        "49556906"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "3973445",
+            "9752604",
+            "9899292",
+            "3419709",
+            "1590744"
+          ],
+          "answer": "by AMP-activated protein kinase (AMPK) links energy sensing to anti-inflammatory signaling)\nAdenosine 5\u2032-monophosphate\u2013activated protein kinase (AMPK) is a pivotal regulator of metabolism at cellular and organismal levels. [1] In light of the emerging interplay between redox and metabolic signaling pathways we investigated the potential cross talk between nuclear factor E2-related factor 2 (Nrf2) and AMP-activated kinase (AMPK), central regulators of the cellular redox and energy balance, respectively. [2] Metformin is a widely used drug for treatment of type 2 diabetes with no defined cellular mechanism of action. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "49556906",
+            "3973445",
+            "3419709",
+            "1590744",
+            "24721866"
+          ],
+          "answer": "Fibrosis is a pathological result of a dysfunctional repair response to tissue injury and occurs in a number of organs, including the lungs1. [1] by AMP-activated protein kinase (AMPK) links energy sensing to anti-inflammatory signaling)\nAdenosine 5\u2032-monophosphate\u2013activated protein kinase (AMPK) is a pivotal regulator of metabolism at cellular and organismal levels. [2] Nonalcoholic fatty liver disease (NAFLD) is a growing worldwide epidemic and an important risk factor for the development of insulin resistance, type 2 diabetes, nonalcoholic steatohepatitis (NASH), and hepatic cellular carcinoma (HCC). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "49556906",
+            "3973445",
+            "3419709",
+            "1590744",
+            "9899292"
+          ],
+          "answer": "Fibrosis is a pathological result of a dysfunctional repair response to tissue injury and occurs in a number of organs, including the lungs1. [1] by AMP-activated protein kinase (AMPK) links energy sensing to anti-inflammatory signaling)\nAdenosine 5\u2032-monophosphate\u2013activated protein kinase (AMPK) is a pivotal regulator of metabolism at cellular and organismal levels. [2] Nonalcoholic fatty liver disease (NAFLD) is a growing worldwide epidemic and an important risk factor for the development of insulin resistance, type 2 diabetes, nonalcoholic steatohepatitis (NASH), and hepatic cellular carcinoma (HCC). [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "56",
+      "query": "APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation causing GABA neuron degeneration.",
+      "gold_doc_ids": [
+        "4709641"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "4709641",
+            "22185730",
+            "11659421",
+            "13969173",
+            "35520219"
+          ],
+          "answer": "Efforts to develop drugs for Alzheimer's disease (AD) have shown promise in animal studies, only to fail in human trials, suggesting a pressing need to study AD in human model systems. [1] Abnormal hyperphosphorylation of tau appears to be crucial in neurofibrillary degeneration in Alzheimer's disease (AD). [2] Reprogramming somatic cells to induced pluripotent stem cells (iPSCs) resets their identity back to an embryonic age and, thus, presents a significant hurdle for modeling late-onset disorders. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "4709641",
+            "13814480",
+            "35777860",
+            "4459491",
+            "13293033"
+          ],
+          "answer": "Efforts to develop drugs for Alzheimer's disease (AD) have shown promise in animal studies, only to fail in human trials, suggesting a pressing need to study AD in human model systems. [1] Alzheimer's disease (AD) is the most common cause of dementia in those over the age of 65. [2] Induced pluripotent stem (iPS) cells derived from disease patients are an invaluable resource for biomedical research and may provide a source for replacement therapies. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "4709641",
+            "11659421",
+            "13814480",
+            "4459491",
+            "35777860"
+          ],
+          "answer": "Efforts to develop drugs for Alzheimer's disease (AD) have shown promise in animal studies, only to fail in human trials, suggesting a pressing need to study AD in human model systems. [1] Reprogramming somatic cells to induced pluripotent stem cells (iPSCs) resets their identity back to an embryonic age and, thus, presents a significant hurdle for modeling late-onset disorders. [2] Alzheimer's disease (AD) is the most common cause of dementia in those over the age of 65. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "57",
+      "query": "APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation, delaying GABA neuron degeneration.",
+      "gold_doc_ids": [
+        "4709641"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "4709641",
+            "22185730",
+            "11659421",
+            "13969173",
+            "35520219"
+          ],
+          "answer": "Efforts to develop drugs for Alzheimer's disease (AD) have shown promise in animal studies, only to fail in human trials, suggesting a pressing need to study AD in human model systems. [1] Abnormal hyperphosphorylation of tau appears to be crucial in neurofibrillary degeneration in Alzheimer's disease (AD). [2] Reprogramming somatic cells to induced pluripotent stem cells (iPSCs) resets their identity back to an embryonic age and, thus, presents a significant hurdle for modeling late-onset disorders. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "4709641",
+            "13814480",
+            "35777860",
+            "13293033",
+            "4459491"
+          ],
+          "answer": "Efforts to develop drugs for Alzheimer's disease (AD) have shown promise in animal studies, only to fail in human trials, suggesting a pressing need to study AD in human model systems. [1] Alzheimer's disease (AD) is the most common cause of dementia in those over the age of 65. [2] Induced pluripotent stem (iPS) cells derived from disease patients are an invaluable resource for biomedical research and may provide a source for replacement therapies. [3]",
+          "faithfulness": 0.6667,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "4709641",
+            "11659421",
+            "13814480",
+            "4459491",
+            "35777860"
+          ],
+          "answer": "Efforts to develop drugs for Alzheimer's disease (AD) have shown promise in animal studies, only to fail in human trials, suggesting a pressing need to study AD in human model systems. [1] Reprogramming somatic cells to induced pluripotent stem cells (iPSCs) resets their identity back to an embryonic age and, thus, presents a significant hurdle for modeling late-onset disorders. [2] Alzheimer's disease (AD) is the most common cause of dementia in those over the age of 65. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "query_id": "70",
+      "query": "Activation of PPM1D suppresses p53 function.",
+      "gold_doc_ids": [
+        "5956380",
+        "4414547"
+      ],
+      "strategies": {
+        "bm25": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "5956380",
+            "4414547",
+            "7465900",
+            "5254463",
+            "24721866"
+          ],
+          "answer": "Gliomas arising in the brainstem and thalamus are devastating tumors that are difficult to surgically resect. [1] Improved sequencing technologies offer unprecedented opportunities for investigating the role of rare genetic variation in common disease. [2] BACKGROUND & AIMS Helicobacter pylori-induced gastric epithelial cell (GEC) apoptosis is a complex process that includes activation of the tumor suppressor p53. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "dense": {
+          "gold_in_context": false,
+          "retrieved_ids": [
+            "11903247",
+            "42489926",
+            "31624828",
+            "9483851",
+            "6896063"
+          ],
+          "answer": "Multiple cellular stressors, including activation of the tumour suppressor p53, can stimulate autophagy. [1] p53 regulates a key pathway which protects normal tissues from tumor development that may result from diverse forms of stress. [2] The inefficient clearance of dying cells can lead to abnormal immune responses, such as unresolved inflammation and autoimmune conditions. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        },
+        "hybrid_weighted": {
+          "gold_in_context": true,
+          "retrieved_ids": [
+            "5956380",
+            "11903247",
+            "42489926",
+            "4414547",
+            "31624828"
+          ],
+          "answer": "Gliomas arising in the brainstem and thalamus are devastating tumors that are difficult to surgically resect. [1] Multiple cellular stressors, including activation of the tumour suppressor p53, can stimulate autophagy. [2] p53 regulates a key pathway which protects normal tissues from tumor development that may result from diverse forms of stress. [3]",
+          "faithfulness": 0.3333,
+          "citations": [
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    }
+  ]
+}

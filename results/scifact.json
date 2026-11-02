@@ -1,0 +1,41 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "results": [
+    {
+      "retriever": "bm25",
+      "recall@10": 0.774,
+      "mrr@10": 0.6186,
+      "ndcg@10": 0.6519,
+      "p50_ms": 18.0,
+      "p95_ms": 36.2,
+      "n_queries": 300
+    },
+    {
+      "retriever": "dense",
+      "recall@10": 0.8362,
+      "mrr@10": 0.6822,
+      "ndcg@10": 0.7127,
+      "p50_ms": 25.1,
+      "p95_ms": 30.5,
+      "n_queries": 300
+    },
+    {
+      "retriever": "hybrid_rrf",
+      "recall@10": 0.8149,
+      "mrr@10": 0.6804,
+      "ndcg@10": 0.7085,
+      "p50_ms": 18.8,
+      "p95_ms": 37.3,
+      "n_queries": 300
+    },
+    {
+      "retriever": "hybrid_weighted",
+      "recall@10": 0.8412,
+      "mrr@10": 0.6936,
+      "ndcg@10": 0.7248,
+      "p50_ms": 19.8,
+      "p95_ms": 45.6,
+      "n_queries": 300
+    }
+  ]
+}

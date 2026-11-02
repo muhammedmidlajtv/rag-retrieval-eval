@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Pytest / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Datasets & Large Embeddings (can be generated/downloaded via scripts)
+datasets/cache/*.npy
+datasets/*.zip
+datasets/fiqa/
+datasets/scifact/
+
+# Environment variables & local secrets
+.env
+.env.local
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+pgdata/
