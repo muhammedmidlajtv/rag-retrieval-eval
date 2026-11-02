@@ -3,12 +3,16 @@
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // DOM Elements
+  // Navigation Tabs
   const tabPlaygroundBtn = document.getElementById("tab-playground-btn");
+  const tabUploadBtn = document.getElementById("tab-upload-btn");
   const tabBenchmarksBtn = document.getElementById("tab-benchmarks-btn");
   const tabPlayground = document.getElementById("tab-playground");
+  const tabUpload = document.getElementById("tab-upload");
   const tabBenchmarks = document.getElementById("tab-benchmarks");
+  const customDocsBadge = document.getElementById("custom-docs-badge");
 
+  // Query & Controls
   const queryInput = document.getElementById("query-input");
   const clearBtn = document.getElementById("clear-btn");
   const modeSelect = document.getElementById("mode-select");
@@ -20,6 +24,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const btnIcon = document.getElementById("btn-icon");
   const btnText = document.getElementById("btn-text");
 
+  // Scope Buttons
+  let currentScope = "all";
+  const scopeButtons = document.querySelectorAll(".scope-btn");
+
+  // Answer & Evaluation Elements
   const answerContainer = document.getElementById("answer-container");
   const citationsIndexContainer = document.getElementById("citations-index-container");
   const citationChips = document.getElementById("citation-chips");
@@ -34,46 +43,68 @@ document.addEventListener("DOMContentLoaded", () => {
   const passagesContainer = document.getElementById("passages-container");
   const retrievedCount = document.getElementById("retrieved-count");
 
-  // Tab Switching
-  tabPlaygroundBtn.addEventListener("click", () => {
-    tabPlayground.classList.remove("hidden");
-    tabBenchmarks.classList.add("hidden");
-    tabPlaygroundBtn.classList.add("bg-brand-600", "text-white");
-    tabPlaygroundBtn.classList.remove("text-slate-400");
-    tabBenchmarksBtn.classList.remove("bg-brand-600", "text-white");
-    tabBenchmarksBtn.classList.add("text-slate-400");
+  // Upload Tab Elements
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("file-input");
+  const docTitleInput = document.getElementById("doc-title-input");
+  const docContentInput = document.getElementById("doc-content-input");
+  const submitUploadBtn = document.getElementById("submit-upload-btn");
+  const uploadBtnIcon = document.getElementById("upload-btn-icon");
+  const uploadBtnText = document.getElementById("upload-btn-text");
+  const uploadStatus = document.getElementById("upload-status");
+  const customDocsList = document.getElementById("custom-docs-list");
+  const clearCustomDocsBtn = document.getElementById("clear-custom-docs-btn");
+
+  // --- Tab Navigation ---
+  function setActiveTab(activeBtn, activeTab) {
+    [tabPlayground, tabUpload, tabBenchmarks].forEach((t) => t.classList.add("hidden"));
+    [tabPlaygroundBtn, tabUploadBtn, tabBenchmarksBtn].forEach((b) => {
+      b.classList.remove("bg-brand-600", "text-white");
+      b.classList.add("text-slate-400");
+    });
+    activeTab.classList.remove("hidden");
+    activeBtn.classList.add("bg-brand-600", "text-white");
+    activeBtn.classList.remove("text-slate-400");
+  }
+
+  tabPlaygroundBtn.addEventListener("click", () => setActiveTab(tabPlaygroundBtn, tabPlayground));
+  tabUploadBtn.addEventListener("click", () => {
+    setActiveTab(tabUploadBtn, tabUpload);
+    fetchCustomDocuments();
+  });
+  tabBenchmarksBtn.addEventListener("click", () => setActiveTab(tabBenchmarksBtn, tabBenchmarks));
+
+  // --- Search Scope Toggle ---
+  scopeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      scopeButtons.forEach((b) => {
+        b.className =
+          "scope-btn px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-medium transition-all";
+      });
+      btn.className =
+        "scope-btn px-2.5 py-1 rounded-md bg-brand-600 text-white font-medium shadow-sm transition-all";
+      currentScope = btn.getAttribute("data-scope");
+    });
   });
 
-  tabBenchmarksBtn.addEventListener("click", () => {
-    tabPlayground.classList.add("hidden");
-    tabBenchmarks.classList.remove("hidden");
-    tabBenchmarksBtn.classList.add("bg-brand-600", "text-white");
-    tabBenchmarksBtn.classList.remove("text-slate-400");
-    tabPlaygroundBtn.classList.remove("bg-brand-600", "text-white");
-    tabPlaygroundBtn.classList.add("text-slate-400");
-  });
-
-  // Clear Button
+  // --- Query Controls ---
   clearBtn.addEventListener("click", () => {
     queryInput.value = "";
     queryInput.focus();
   });
 
-  // Slider change
   weightSlider.addEventListener("input", (e) => {
     const bm25W = parseFloat(e.target.value);
     const denseW = (1.0 - bm25W).toFixed(2);
     weightDisplay.textContent = `${bm25W.toFixed(2)} (BM25) / ${denseW} (Dense)`;
   });
 
-  // Mode change
   modeSelect.addEventListener("change", (e) => {
     const isWeighted = e.target.value === "hybrid_weighted";
     weightSliderWrapper.style.opacity = isWeighted ? "1.0" : "0.35";
     weightSlider.disabled = !isWeighted;
   });
 
-  // Sample Query Pills
   document.querySelectorAll(".sample-q-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       queryInput.value = btn.getAttribute("data-query");
@@ -83,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Helper: Format Answer with clickable citation pills
+  // --- Citation Helpers ---
   function formatAnswerWithCitations(text) {
     if (!text) return "";
     return text.replace(/\[(\d+(?:,\s*\d+)*)\]/g, (match, group) => {
@@ -97,7 +128,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Handle Citation click -> scroll to card
   function attachCitationHandlers() {
     document.querySelectorAll(".citation-pill").forEach((pill) => {
       pill.addEventListener("click", (e) => {
@@ -114,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Submit Generation Request
+  // --- Generate Answer Flow ---
   generateBtn.addEventListener("click", async () => {
     const query = queryInput.value.trim();
     if (!query) {
@@ -122,7 +152,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // Set Loading State
     generateBtn.disabled = true;
     btnIcon.className = "fa-solid fa-spinner fa-spin text-sm";
     btnText.textContent = "Synthesizing...";
@@ -144,6 +173,7 @@ document.addEventListener("DOMContentLoaded", () => {
       top_k: topK,
       bm25_weight: bm25W,
       dense_weight: denseW,
+      scope: currentScope,
       evaluate_faithfulness: true,
       temperature: 0.0,
     };
@@ -176,33 +206,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Render All Results
   function renderResults(data) {
-    // 1. Render Latency Pills
     if (data.latency_ms) {
       const lat = data.latency_ms;
       latencyPills.innerHTML = `
-        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800" title="Retrieval">Ret: ${lat.retrieval_ms || 0}ms</span>
-        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800" title="Generation">Gen: ${lat.generation_ms || 0}ms</span>
-        <span class="px-2 py-0.5 rounded bg-slate-900 border border-brand-500/50 text-brand-300 font-bold" title="Total Roundtrip">Total: ${lat.total_ms || 0}ms</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Ret: ${lat.retrieval_ms || 0}ms</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800">Gen: ${lat.generation_ms || 0}ms</span>
+        <span class="px-2 py-0.5 rounded bg-slate-900 border border-brand-500/50 text-brand-300 font-bold">Total: ${lat.total_ms || 0}ms</span>
       `;
     }
 
-    // 2. Render Answer
     answerContainer.innerHTML = `
       <div class="text-slate-100 text-sm leading-relaxed whitespace-pre-line font-medium">
         ${formatAnswerWithCitations(data.answer)}
       </div>
     `;
 
-    // 3. Render Citations Chips
     if (data.citations && data.citations.length > 0) {
       citationsIndexContainer.classList.remove("hidden");
       citationChips.innerHTML = data.citations
         .map(
           (c) => `
         <button class="citation-pill text-xs px-2.5 py-1" data-index="${c.index}">
-          [${c.index}] Doc ${c.doc_id} ${c.title ? "— " + c.title.substring(0, 30) + "..." : ""}
+          [${c.index}] ${c.title ? c.title.substring(0, 35) + "..." : "Doc " + c.doc_id}
         </button>
       `
         )
@@ -213,7 +239,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     attachCitationHandlers();
 
-    // 4. Render Faithfulness Radar
     if (data.evaluation) {
       const ev = data.evaluation;
       const faithPct = Math.round(ev.faithfulness_score * 100);
@@ -241,7 +266,6 @@ document.addEventListener("DOMContentLoaded", () => {
         faithfulnessStat.className = "text-xl font-bold font-mono text-rose-400 mt-1";
       }
 
-      // Render decomposed claims
       if (ev.claims && ev.claims.length > 0) {
         claimsList.innerHTML = ev.claims
           .map(
@@ -269,19 +293,25 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // 5. Render Retrieved Passages
     if (data.sources && data.sources.length > 0) {
       retrievedCount.textContent = `${data.sources.length} passages retrieved`;
       passagesContainer.innerHTML = data.sources
         .map(
           (doc, i) => `
-        <div id="source-card-${i + 1}" class="passage-card bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl p-4 shadow-sm text-xs space-y-2">
+        <div id="source-card-${i + 1}" class="passage-card bg-slate-950 border ${
+            doc.metadata && doc.metadata.is_custom ? "border-brand-500/60" : "border-slate-800"
+          } hover:border-slate-700 rounded-xl p-4 shadow-sm text-xs space-y-2">
           <div class="flex items-center justify-between border-b border-slate-900 pb-2">
             <div class="flex items-center space-x-2">
               <span class="w-5 h-5 rounded-full bg-brand-600/30 border border-brand-500 text-brand-300 flex items-center justify-center font-bold font-mono text-[11px]">
                 ${i + 1}
               </span>
               <span class="font-mono text-slate-400">ID: ${doc.id}</span>
+              ${
+                doc.metadata && doc.metadata.is_custom
+                  ? '<span class="px-1.5 py-0.2 rounded text-[10px] bg-brand-500/20 text-brand-300 border border-brand-500/40 font-bold uppercase">Custom Doc</span>'
+                  : ""
+              }
             </div>
             <div class="font-mono text-brand-400 font-semibold">
               Score: ${typeof doc.score === "number" ? doc.score.toFixed(4) : doc.score}
@@ -298,8 +328,154 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       retrievedCount.textContent = "0 retrieved";
       passagesContainer.innerHTML = `
-        <div class="text-center py-8 text-slate-600 text-xs">No documents returned by retriever.</div>
+        <div class="text-center py-8 text-slate-600 text-xs">No documents found matching this query in the selected scope.</div>
       `;
     }
   }
+
+  // --- Document Upload Flow ---
+  dropzone.addEventListener("click", () => fileInput.click());
+
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("border-brand-500", "bg-slate-900");
+  });
+
+  dropzone.addEventListener("dragleave", () => {
+    dropzone.classList.remove("border-brand-500", "bg-slate-900");
+  });
+
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("border-brand-500", "bg-slate-900");
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener("change", (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  function handleFile(file) {
+    if (!docTitleInput.value) {
+      docTitleInput.value = file.name.replace(/\.[^/.]+$/, "");
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      docContentInput.value = event.target.result;
+      uploadStatus.textContent = `Loaded file: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+    };
+    reader.readAsText(file);
+  }
+
+  submitUploadBtn.addEventListener("click", async () => {
+    const title = docTitleInput.value.trim();
+    const content = docContentInput.value.trim();
+
+    if (!title || !content) {
+      alert("Please provide both a document title and content.");
+      return;
+    }
+
+    submitUploadBtn.disabled = true;
+    uploadBtnIcon.className = "fa-solid fa-spinner fa-spin text-xs";
+    uploadBtnText.textContent = "Chunking & Indexing...";
+
+    try {
+      const resp = await fetch("/api/v1/documents/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content }),
+      });
+
+      if (!resp.ok) {
+        throw new Error(`Upload failed: ${resp.status}`);
+      }
+
+      const resData = await resp.json();
+      uploadStatus.innerHTML = `<span class="text-emerald-400">✅ Successfully indexed "${resData.title}" into ${resData.chunks_count} passages!</span>`;
+      docTitleInput.value = "";
+      docContentInput.value = "";
+      fetchCustomDocuments();
+    } catch (err) {
+      console.error(err);
+      uploadStatus.innerHTML = `<span class="text-rose-400">❌ Error: ${err.message}</span>`;
+    } finally {
+      submitUploadBtn.disabled = false;
+      uploadBtnIcon.className = "fa-solid fa-plus text-xs";
+      uploadBtnText.textContent = "Ingest & Index Document";
+    }
+  });
+
+  async function fetchCustomDocuments() {
+    try {
+      const resp = await fetch("/api/v1/documents/custom");
+      if (!resp.ok) return;
+      const docs = await resp.json();
+
+      if (docs.length > 0) {
+        customDocsBadge.classList.remove("hidden");
+        customDocsBadge.textContent = docs.length;
+        customDocsList.innerHTML = docs
+          .map(
+            (d) => `
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 text-xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-semibold text-slate-200 text-sm">${d.title}</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-500/20 text-brand-300 border border-brand-500/40">
+                ${d.chunks_count} chunks
+              </span>
+            </div>
+            <div class="text-slate-400 line-clamp-2 font-mono text-[11px]">${d.preview}</div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-800/60">
+              <span class="text-[10px] text-slate-500">${d.created_at}</span>
+              <button class="query-doc-btn text-brand-400 hover:text-brand-300 font-semibold text-[11px] flex items-center space-x-1" data-title="${d.title}">
+                <span>Query this doc</span>
+                <i class="fa-solid fa-arrow-right text-[9px]"></i>
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+
+        document.querySelectorAll(".query-doc-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const title = btn.getAttribute("data-title");
+            // Set scope to custom_only
+            document.getElementById("scope-custom").click();
+            // Switch to playground tab
+            setActiveTab(tabPlaygroundBtn, tabPlayground);
+            queryInput.placeholder = `Ask a question about "${title}"...`;
+            queryInput.focus();
+          });
+        });
+      } else {
+        customDocsBadge.classList.add("hidden");
+        customDocsList.innerHTML = `
+          <div class="text-center py-12 text-slate-600 text-xs border border-dashed border-slate-800 rounded-xl">
+            No custom documents ingested yet. Upload or paste one on the left to query against it.
+          </div>
+        `;
+      }
+    } catch (e) {
+      console.warn("Could not fetch custom documents", e);
+    }
+  }
+
+  clearCustomDocsBtn.addEventListener("click", async () => {
+    if (!confirm("Are you sure you want to clear all custom uploaded documents?")) return;
+    try {
+      await fetch("/api/v1/documents/custom", { method: "DELETE" });
+      fetchCustomDocuments();
+    } catch (e) {
+      console.error(e);
+    }
+  });
+
+  // Initial fetch
+  fetchCustomDocuments();
 });

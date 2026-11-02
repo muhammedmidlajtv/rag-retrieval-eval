@@ -8,7 +8,8 @@ engine = create_async_engine(
     echo=settings.debug,
     pool_size=10,
     max_overflow=20,
-    pool_pre_ping=True,
+    pool_pre_ping=False,
+    connect_args={"timeout": 1.5, "command_timeout": 1.5},
 )
 
 async_session = async_sessionmaker(
@@ -24,8 +25,11 @@ class Base(DeclarativeBase):
 
 async def get_db():
     """Dependency that provides an async session for route handlers."""
-    async with async_session() as session:
-        try:
-            yield session
-        finally:
-            await session.close()
+    try:
+        async with async_session() as session:
+            try:
+                yield session
+            finally:
+                await session.close()
+    except Exception:
+        yield None

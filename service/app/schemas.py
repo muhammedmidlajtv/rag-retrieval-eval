@@ -44,6 +44,7 @@ class SearchRequest(BaseModel):
     candidate_depth: int = Field(100, ge=10, le=500, description="Candidates retrieved per sub-retriever before fusion")
     bm25_weight: Optional[float] = Field(0.25, ge=0.0, le=1.0, description="BM25 weight for weighted fusion")
     dense_weight: Optional[float] = Field(0.75, ge=0.0, le=1.0, description="Dense vector weight for weighted fusion")
+    scope: Optional[str] = Field("all", description="Search target: 'all', 'custom_only', or 'benchmark_only'")
 
 
 class SearchResultItem(BaseModel):
@@ -105,6 +106,7 @@ class GenerateRequest(BaseModel):
     candidate_depth: int = Field(50, ge=10, le=200, description="Retrieval depth before fusion")
     bm25_weight: Optional[float] = Field(0.25, ge=0.0, le=1.0, description="BM25 weight for hybrid retrieval")
     dense_weight: Optional[float] = Field(0.75, ge=0.0, le=1.0, description="Dense weight for hybrid retrieval")
+    scope: Optional[str] = Field("all", description="Search target: 'all', 'custom_only', or 'benchmark_only'")
     evaluate_faithfulness: bool = Field(True, description="Whether to evaluate groundedness and hallucination")
     temperature: float = Field(0.0, ge=0.0, le=1.0, description="LLM sampling temperature")
 
@@ -117,4 +119,18 @@ class GenerateResponse(BaseModel):
     sources: List[SearchResultItem]
     evaluation: Optional[EvaluationResponse] = None
     latency_ms: Dict[str, float]
+
+
+class CustomDocumentUpload(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200, description="Document title")
+    content: str = Field(..., min_length=10, description="Full text body of the document")
+
+
+class CustomDocumentResponse(BaseModel):
+    id: str
+    title: str
+    chunks_count: int
+    created_at: str
+    preview: str
+
 

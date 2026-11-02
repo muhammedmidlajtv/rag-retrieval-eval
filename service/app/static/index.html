@@ -49,6 +49,11 @@
           <i class="fa-solid fa-play text-xs"></i>
           <span>RAG Playground</span>
         </button>
+        <button id="tab-upload-btn" class="nav-tab px-3.5 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all flex items-center space-x-2">
+          <i class="fa-solid fa-file-arrow-up text-xs"></i>
+          <span>Upload Document</span>
+          <span id="custom-docs-badge" class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] bg-brand-500/30 text-brand-300 hidden">0</span>
+        </button>
         <button id="tab-benchmarks-btn" class="nav-tab px-3.5 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all flex items-center space-x-2">
           <i class="fa-solid fa-chart-column text-xs"></i>
           <span>Benchmark Analytics</span>
@@ -72,22 +77,31 @@
         <div class="absolute -right-20 -top-20 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="flex flex-col gap-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Top Row: Heading, Backend Status, and Scope Selector -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900 pb-3">
             <h2 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center space-x-2">
               <i class="fa-solid fa-terminal text-brand-500"></i>
               <span>Enter Query or Scientific Claim</span>
             </h2>
-            <div class="flex items-center space-x-2 text-xs text-slate-400">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/60" id="backend-status-badge">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-                Backend Ready
-              </span>
+
+            <!-- Search Target Scope Toggle -->
+            <div class="flex items-center space-x-2 text-xs">
+              <span class="text-slate-500 font-medium">Target Corpus:</span>
+              <button id="scope-all" class="scope-btn px-2.5 py-1 rounded-md bg-brand-600 text-white font-medium shadow-sm transition-all" data-scope="all">
+                All Documents
+              </button>
+              <button id="scope-custom" class="scope-btn px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-medium transition-all" data-scope="custom_only">
+                My Uploaded Documents Only
+              </button>
+              <button id="scope-benchmark" class="scope-btn px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 font-medium transition-all" data-scope="benchmark_only">
+                SciFact Benchmark Only
+              </button>
             </div>
           </div>
 
           <!-- Input Box -->
           <div class="relative">
-            <textarea id="query-input" rows="2" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all resize-none font-medium shadow-inner" placeholder="e.g. LDL cholesterol has no involvement in the development of cardiovascular disease."></textarea>
+            <textarea id="query-input" rows="2" class="w-full bg-slate-900 border border-slate-700/80 rounded-xl px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all resize-none font-medium shadow-inner" placeholder="Ask a question about your uploaded document or select a benchmark diagnostic query below..."></textarea>
             <div class="absolute right-3 bottom-3 flex items-center space-x-2">
               <button id="clear-btn" class="text-slate-500 hover:text-slate-300 text-xs px-2 py-1 rounded">Clear</button>
             </div>
@@ -97,7 +111,6 @@
           <div>
             <div class="text-xs font-semibold text-slate-400 mb-2">Preset Benchmark Diagnostic Queries:</div>
             <div class="flex flex-wrap gap-2" id="sample-queries-container">
-              <!-- Dynamically populated or fallback -->
               <button class="sample-q-pill text-xs px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all flex items-center space-x-1.5" data-query="LDL cholesterol has no involvement in the development of cardiovascular disease." data-mode="hybrid_weighted">
                 <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
                 <span>LDL & CVD (Hybrid Synergy)</span>
@@ -121,7 +134,7 @@
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-slate-800/80 items-end">
             <!-- Mode Selection -->
             <div>
-              <label class="block text-xs font-medium text-slate-400 mb-1">Retrieval Mode</label>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Retrieval Strategy</label>
               <select id="mode-select" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
                 <option value="hybrid_weighted" selected>Hybrid Weighted (BM25 + Dense)</option>
                 <option value="hybrid_rrf">Hybrid RRF (Reciprocal Rank Fusion)</option>
@@ -173,14 +186,12 @@
                 <i class="fa-solid fa-comment-dots text-brand-500"></i>
                 <span>Generated Synthesized Answer</span>
               </h3>
-              <div id="latency-pills" class="flex items-center space-x-2 font-mono text-xs text-slate-400">
-                <!-- Injected via JS -->
-              </div>
+              <div id="latency-pills" class="flex items-center space-x-2 font-mono text-xs text-slate-400"></div>
             </div>
 
             <!-- Answer Text -->
             <div id="answer-container" class="prose prose-invert max-w-none text-slate-200 leading-relaxed text-sm">
-              <p class="text-slate-500 italic">Select a sample query or type your own question above, then click "Retrieve & Answer" to inspect generation with ground-truth citation badges.</p>
+              <p class="text-slate-500 italic">Select a sample query, or upload your own document in the "Upload Document" tab, then click "Retrieve & Answer" to see answers grounded with citations.</p>
             </div>
 
             <!-- Citation Index Box -->
@@ -247,7 +258,79 @@
       </div>
     </div>
 
-    <!-- TAB 2: Benchmark Analytics -->
+    <!-- TAB 2: Upload Documents -->
+    <div id="tab-upload" class="hidden space-y-6">
+      
+      <!-- Upload Form Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Upload Form (7 cols) -->
+        <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+          <div>
+            <h2 class="text-base font-semibold text-slate-200 flex items-center space-x-2">
+              <i class="fa-solid fa-cloud-arrow-up text-brand-500"></i>
+              <span>Ingest Your Own Document</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Upload a text file or paste custom content. It will be automatically chunked, embedded, indexed into BM25 and vector stores, and made ready for querying.
+            </p>
+          </div>
+
+          <!-- File Upload Dropzone -->
+          <div id="dropzone" class="border-2 border-dashed border-slate-800 hover:border-brand-500/80 rounded-xl p-6 text-center transition-all cursor-pointer bg-slate-900/40 hover:bg-slate-900/80">
+            <input type="file" id="file-input" accept=".txt,.md,.json,.csv" class="hidden">
+            <i class="fa-solid fa-file-lines text-2xl text-slate-500 mb-2 block"></i>
+            <span class="text-xs font-medium text-slate-300">Click to select a file or drag & drop</span>
+            <span class="text-[11px] text-slate-500 block mt-1">Supports .txt, .md, .json</span>
+          </div>
+
+          <!-- Title Input -->
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Document Title</label>
+            <input type="text" id="doc-title-input" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="e.g. My Company Policy, Research Notes, Medical Report">
+          </div>
+
+          <!-- Document Content Area -->
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Document Content</label>
+            <textarea id="doc-content-input" rows="8" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none font-mono placeholder-slate-600" placeholder="Paste your article, meeting notes, contract, or paper text here..."></textarea>
+          </div>
+
+          <!-- Upload Button -->
+          <div class="flex items-center justify-between pt-2">
+            <span id="upload-status" class="text-xs font-medium text-slate-400"></span>
+            <button id="submit-upload-btn" class="bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white text-sm font-semibold py-2.5 px-5 rounded-xl shadow-lg shadow-brand-600/30 transition-all flex items-center space-x-2">
+              <i class="fa-solid fa-plus text-xs" id="upload-btn-icon"></i>
+              <span id="upload-btn-text">Ingest & Index Document</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Documents Knowledge Base List (5 cols) -->
+        <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+            <h3 class="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <i class="fa-solid fa-database text-brand-500"></i>
+              <span>Active Custom Documents</span>
+            </h3>
+            <button id="clear-custom-docs-btn" class="text-xs text-rose-400 hover:text-rose-300 transition-colors flex items-center space-x-1">
+              <i class="fa-solid fa-trash-can text-[10px]"></i>
+              <span>Clear All</span>
+            </button>
+          </div>
+
+          <div id="custom-docs-list" class="space-y-3 flex-1 overflow-y-auto max-h-[500px] pr-1">
+            <div class="text-center py-12 text-slate-600 text-xs border border-dashed border-slate-800 rounded-xl">
+              No custom documents ingested yet. Upload or paste one on the left to query against it.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 3: Benchmark Analytics -->
     <div id="tab-benchmarks" class="hidden space-y-6">
 
       <!-- Top Summary Cards -->

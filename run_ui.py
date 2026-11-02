@@ -6,7 +6,10 @@ Usage:
 """
 import argparse
 import sys
+from dotenv import load_dotenv
 import uvicorn
+
+load_dotenv()
 
 
 def main():
@@ -29,3 +32,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

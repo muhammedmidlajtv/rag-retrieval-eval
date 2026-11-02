@@ -54,3 +54,4 @@ def test_generate_endpoint_with_fallback():
     assert len(data["sources"]) > 0
     assert data["evaluation"] is not None
     assert "faithfulness_score" in data["evaluation"]
+
