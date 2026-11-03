@@ -1,0 +1,14 @@
+{
+  "include": [
+    "src",
+    "service",
+    "scripts",
+    "tests"
+  ],
+  "extraPaths": [
+    "src",
+    "."
+  ],
+  "venvPath": ".",
+  "venv": "venv"
+}
